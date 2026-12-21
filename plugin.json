@@ -1,7 +1,7 @@
 {
   "id": "lattice-generator",
   "name": "Lattice Generator",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Turns pipes, pots, boxes, blocks and cones into lattices and grilles you can 3D print. To install: click Browse… by lattice-files and pick an empty folder, then approve. Lattices pass through it into your design.",
   "capabilities": [
     "commands@0.2",

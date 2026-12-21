@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.1
+- Cleaner pictures on the Workshop page. The plugin itself is unchanged.
+
 ## 1.0.0
 The first release. Turn a plain shape into a lattice or grille you can 3D print.
 - **8 patterns:** Voronoi, Gyroid, Schwarz P, Diamond, I-WP, round holes, squares and honeycomb.
