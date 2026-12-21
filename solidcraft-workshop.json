@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "id": "lattice-generator",
+  "name": "Lattice Generator",
+  "kind": "plugin",
+  "version": "1.0.0",
+  "licence": "MIT",
+  "min_app_version": "0.67.0",
+  "summary": "Turns a pipe, pot, box or block into a lattice or grille you can 3D print: Voronoi, Gyroid, honeycomb and more.",
+  "description": "README.md",
+  "category": "tools",
+  "tags": [
+    "lattice",
+    "voronoi",
+    "gyroid",
+    "honeycomb",
+    "grille",
+    "lampshade",
+    "planter",
+    "vent",
+    "3d-printing",
+    "pattern"
+  ],
+  "permissions": [
+    "commands:browser",
+    "commands:document",
+    "commands:file",
+    "commands:model",
+    "files:read",
+    "files:write"
+  ],
+  "files": [
+    {
+      "asset": "lattice-generator-1.0.0.zip",
+      "role": "package"
+    },
+    {
+      "path": "docs/workshop/cover.jpg",
+      "role": "image"
+    },
+    {
+      "path": "docs/workshop/print-gyroid.jpg",
+      "role": "image"
+    },
+    {
+      "path": "docs/workshop/print-diamond.jpg",
+      "role": "image"
+    },
+    {
+      "path": "docs/workshop/form.jpg",
+      "role": "image"
+    },
+    {
+      "path": "docs/workshop/ready.jpg",
+      "role": "image"
+    },
+    {
+      "path": "docs/workshop/voronoi.jpg",
+      "role": "image"
+    },
+    {
+      "path": "docs/workshop/gyroid.jpg",
+      "role": "image"
+    },
+    {
+      "path": "docs/workshop/schwarz-p.jpg",
+      "role": "image"
+    },
+    {
+      "path": "docs/workshop/diamond.jpg",
+      "role": "image"
+    },
+    {
+      "path": "docs/workshop/i-wp.jpg",
+      "role": "image"
+    },
+    {
+      "path": "docs/workshop/round-holes.jpg",
+      "role": "image"
+    },
+    {
+      "path": "docs/workshop/squares.jpg",
+      "role": "image"
+    },
+    {
+      "path": "docs/workshop/honeycomb.jpg",
+      "role": "image"
+    }
+  ]
+}

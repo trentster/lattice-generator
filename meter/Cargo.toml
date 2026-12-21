@@ -1,0 +1,11 @@
+[package]
+name = "meter"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+serde_json = "1"
+wasmtime = { version = "48", default-features = false, features = ["component-model", "cranelift", "runtime", "std"] }
+
+[workspace]

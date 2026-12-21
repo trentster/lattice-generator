@@ -1,0 +1,530 @@
+{
+  "id": "lattice-generator",
+  "name": "Lattice Generator",
+  "version": "1.0.0",
+  "description": "Turns pipes, pots, boxes, blocks and cones into lattices and grilles you can 3D print. To install: click Browse… by lattice-files and pick an empty folder, then approve. Lattices pass through it into your design.",
+  "capabilities": [
+    "commands@0.2",
+    "user-storage@0.1",
+    "design@0.1",
+    "ui@0.1",
+    "dialog@0.1"
+  ],
+  "updates": {
+    "github": "trentster/lattice-generator"
+  },
+  "runtime": {
+    "module": "plugin.wasm",
+    "commands": [
+      "browser.visibility",
+      "document.inspect",
+      "file.insert_mesh",
+      "model.faces"
+    ],
+    "permissions": {
+      "files": [
+        {
+          "name": "lattice-files",
+          "read": true,
+          "write": true
+        }
+      ],
+      "command_groups": [
+        "file"
+      ]
+    },
+    "limits": {
+      "fuel": 1000000000000,
+      "memory_mib": 1024,
+      "deadline_ms": 30000,
+      "host_calls": 256
+    },
+    "entries": [
+      {
+        "name": "lattice",
+        "effect": "edit",
+        "job": true,
+        "dialog_hook": true,
+        "input_schema": {
+          "type": "object",
+          "title": "Lattice",
+          "x-solidcraft-icon": "icons/lattice.svg",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-submit-label": "Build lattice",
+          "required": [
+            "body"
+          ],
+          "properties": {
+            "preset": {
+              "type": "string",
+              "title": "Preset",
+              "description": "Where the settings start from. Last used brings back the last lattice you built: its pattern, sizes and ends. Settings you change by hand stay as you set them.",
+              "default": "default",
+              "oneOf": [
+                {
+                  "const": "default",
+                  "title": "Default"
+                },
+                {
+                  "const": "last",
+                  "title": "Last used"
+                }
+              ]
+            },
+            "body": {
+              "type": "array",
+              "title": "Body",
+              "description": "Click a plain block, box, pot, pipe, cylinder or cone. Pots and boxes can have a floor.",
+              "minItems": 1,
+              "maxItems": 1,
+              "items": {
+                "type": "object"
+              },
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "body"
+                ]
+              },
+              "x-solidcraft-section": "Shape"
+            },
+            "pattern": {
+              "type": "string",
+              "title": "Pattern",
+              "description": "Plain: round holes, squares, honeycomb. Organic: Voronoi is a natural web like a dragonfly's wing, Gyroid flows like waves, Schwarz P has round portholes, Diamond is a fine criss-cross, I-WP is dense and woven. Plain holes go straight through a block the thin way, and end to end through a solid cylinder or cone.",
+              "default": "gyroid",
+              "oneOf": [
+                {
+                  "const": "gyroid",
+                  "title": "Gyroid",
+                  "x-solidcraft-icon": "icons/gyroid.svg"
+                },
+                {
+                  "const": "schwarz-p",
+                  "title": "Schwarz P",
+                  "x-solidcraft-icon": "icons/schwarz-p.svg"
+                },
+                {
+                  "const": "diamond",
+                  "title": "Diamond",
+                  "x-solidcraft-icon": "icons/diamond.svg"
+                },
+                {
+                  "const": "i-wp",
+                  "title": "I-WP",
+                  "x-solidcraft-icon": "icons/i-wp.svg"
+                },
+                {
+                  "const": "voronoi",
+                  "title": "Voronoi",
+                  "x-solidcraft-icon": "icons/voronoi.svg"
+                },
+                {
+                  "const": "holes",
+                  "title": "Round holes",
+                  "x-solidcraft-icon": "icons/holes.svg"
+                },
+                {
+                  "const": "squares",
+                  "title": "Squares",
+                  "x-solidcraft-icon": "icons/squares.svg"
+                },
+                {
+                  "const": "honeycomb",
+                  "title": "Honeycomb",
+                  "x-solidcraft-icon": "icons/honeycomb.svg"
+                }
+              ],
+              "x-solidcraft-section": "Pattern"
+            },
+            "min_wall": {
+              "type": "number",
+              "title": "Lattice min. wall",
+              "description": "Lattice minimum wall thickness: the thinnest your printer or print service can make. Every strand, gap, solid end and floor must be at least this thick, and so must your shape's wall. 0.8 mm is two passes of a 0.4 mm nozzle; for a print service, use the minimum it gives for your material.",
+              "default": 0.8,
+              "minimum": 0.1,
+              "maximum": 20,
+              "unit": "mm"
+            },
+            "cell_size": {
+              "type": "string",
+              "title": "Cell size",
+              "description": "How big one repeat of the pattern is. Auto picks a size that suits your shape. Custom lets you type one.",
+              "default": "auto",
+              "oneOf": [
+                {
+                  "const": "auto",
+                  "title": "Auto"
+                },
+                {
+                  "const": "custom",
+                  "title": "Custom"
+                }
+              ],
+              "x-solidcraft-visible-when": {
+                "field": "pattern",
+                "in": [
+                  "gyroid",
+                  "schwarz-p",
+                  "diamond",
+                  "i-wp"
+                ]
+              }
+            },
+            "cell": {
+              "type": "number",
+              "title": "Custom cell size",
+              "description": "It is adjusted a little so that a whole number of cells fits.",
+              "default": 15,
+              "minimum": 1,
+              "maximum": 200,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "cell_size",
+                "eq": "custom"
+              }
+            },
+            "wall_size": {
+              "type": "string",
+              "title": "Lattice thickness",
+              "description": "How thick the strands are, not your shape's wall. Auto is twice the lattice minimum wall: 1.6 mm, four passes of a 0.4 mm nozzle, unless you change it. Custom lets you type one.",
+              "default": "auto",
+              "oneOf": [
+                {
+                  "const": "auto",
+                  "title": "Auto"
+                },
+                {
+                  "const": "custom",
+                  "title": "Custom"
+                }
+              ],
+              "x-solidcraft-visible-when": {
+                "field": "pattern",
+                "in": [
+                  "gyroid",
+                  "schwarz-p",
+                  "diamond",
+                  "i-wp"
+                ]
+              }
+            },
+            "wall": {
+              "type": "number",
+              "title": "Custom thickness",
+              "description": "A whole number of nozzle widths prints cleanest.",
+              "default": 1.6,
+              "minimum": 0.1,
+              "maximum": 20,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "wall_size",
+                "eq": "custom"
+              }
+            },
+            "detail": {
+              "type": "string",
+              "title": "Detail",
+              "description": "How closely the lattice follows its true curves. Smooth suits most printing. Extra fine is for resin and metal, in a bigger file. Draft is quick, for trying sizes.",
+              "default": "smooth",
+              "oneOf": [
+                {
+                  "const": "draft",
+                  "title": "Draft"
+                },
+                {
+                  "const": "smooth",
+                  "title": "Smooth"
+                },
+                {
+                  "const": "fine",
+                  "title": "Extra fine"
+                }
+              ],
+              "x-solidcraft-visible-when": {
+                "field": "pattern",
+                "in": [
+                  "gyroid",
+                  "schwarz-p",
+                  "diamond",
+                  "i-wp"
+                ]
+              }
+            },
+            "hole_size": {
+              "type": "string",
+              "title": "Hole size",
+              "description": "Across each hole: its diameter, or between its flat sides. Voronoi holes vary around this size. Auto picks a size that suits your shape. Custom lets you type one.",
+              "default": "auto",
+              "oneOf": [
+                {
+                  "const": "auto",
+                  "title": "Auto"
+                },
+                {
+                  "const": "custom",
+                  "title": "Custom"
+                }
+              ],
+              "x-solidcraft-visible-when": {
+                "field": "pattern",
+                "in": [
+                  "holes",
+                  "squares",
+                  "honeycomb",
+                  "voronoi"
+                ]
+              }
+            },
+            "hole": {
+              "type": "number",
+              "title": "Custom hole size",
+              "description": "On a curved wall this is the size on the outside.",
+              "default": 8,
+              "minimum": 0.5,
+              "maximum": 500,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "hole_size",
+                "eq": "custom"
+              }
+            },
+            "gap_size": {
+              "type": "string",
+              "title": "Gap between holes",
+              "description": "The least material between two holes. Auto is twice the lattice minimum wall: 1.6 mm unless you change it. Custom lets you type one.",
+              "default": "auto",
+              "oneOf": [
+                {
+                  "const": "auto",
+                  "title": "Auto"
+                },
+                {
+                  "const": "custom",
+                  "title": "Custom"
+                }
+              ],
+              "x-solidcraft-visible-when": {
+                "field": "pattern",
+                "in": [
+                  "holes",
+                  "squares",
+                  "honeycomb"
+                ]
+              }
+            },
+            "gap": {
+              "type": "number",
+              "title": "Custom gap",
+              "description": "It stretches a little so that whole holes fit evenly. Round a pipe it's measured inside, where it's thinnest.",
+              "default": 1.6,
+              "minimum": 0.1,
+              "maximum": 200,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "gap_size",
+                "eq": "custom"
+              }
+            },
+            "strand_size": {
+              "type": "string",
+              "title": "Strand thickness",
+              "description": "How thick the web is between two holes. Auto is twice the lattice minimum wall: 1.6 mm unless you change it. Custom lets you type one.",
+              "default": "auto",
+              "oneOf": [
+                {
+                  "const": "auto",
+                  "title": "Auto"
+                },
+                {
+                  "const": "custom",
+                  "title": "Custom"
+                }
+              ],
+              "x-solidcraft-visible-when": {
+                "field": "pattern",
+                "eq": "voronoi"
+              }
+            },
+            "strand": {
+              "type": "number",
+              "title": "Custom thickness",
+              "description": "Round a pipe it's measured inside, where the strands are thinnest.",
+              "default": 1.6,
+              "minimum": 0.1,
+              "maximum": 200,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "strand_size",
+                "eq": "custom"
+              }
+            },
+            "shuffle": {
+              "type": "integer",
+              "title": "Shuffle",
+              "description": "Each number gives a different layout. The same number always gives the same one.",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 9999,
+              "x-solidcraft-visible-when": {
+                "field": "pattern",
+                "eq": "voronoi"
+              }
+            },
+            "border": {
+              "type": "number",
+              "title": "Plain edge",
+              "description": "A solid edge round the holes, with room for screws. At least the lattice minimum wall.",
+              "default": 5,
+              "minimum": 0,
+              "maximum": 200,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "pattern",
+                "in": [
+                  "holes",
+                  "squares",
+                  "honeycomb"
+                ]
+              }
+            },
+            "top": {
+              "type": "boolean",
+              "title": "Solid top",
+              "description": "A solid layer at the top. Off: lattice right to the edge. A flat plate has no solid top or bottom, so the pattern shows on both faces.",
+              "default": true,
+              "x-solidcraft-section": "Ends",
+              "x-solidcraft-section-open": false
+            },
+            "top_height": {
+              "type": "number",
+              "title": "Top thickness",
+              "description": "How thick the solid top is. At least the lattice minimum wall.",
+              "default": 3,
+              "minimum": 0.4,
+              "maximum": 200,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "top",
+                "eq": true
+              }
+            },
+            "bottom": {
+              "type": "boolean",
+              "title": "Solid bottom",
+              "description": "A solid layer at the bottom. It also helps a plastic print stick to the bed.",
+              "default": true
+            },
+            "bottom_height": {
+              "type": "number",
+              "title": "Bottom thickness",
+              "description": "How thick the solid bottom is. At least the lattice minimum wall.",
+              "default": 3,
+              "minimum": 0.4,
+              "maximum": 200,
+              "unit": "mm",
+              "x-solidcraft-visible-when": {
+                "field": "bottom",
+                "eq": true
+              }
+            }
+          },
+          "x-solidcraft-sections": "collapsible"
+        }
+      },
+      {
+        "name": "add",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "Place lattice",
+          "description": "Swap your shape for the last lattice you built. The shape is hidden, not deleted.",
+          "properties": {},
+          "additionalProperties": true
+        }
+      },
+      {
+        "name": "cancel",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "Cancel lattice",
+          "description": "Forget the lattice waiting to be placed",
+          "properties": {},
+          "additionalProperties": true
+        }
+      }
+    ],
+    "ui": {
+      "ui_version": 1,
+      "panels": [
+        {
+          "id": "ready",
+          "title": "Ready",
+          "zones": [
+            "right",
+            "left",
+            "bottom"
+          ],
+          "initially_visible": false,
+          "default_height": 380,
+          "layout": {
+            "root": 0,
+            "nodes": [
+              {
+                "widget": {
+                  "group": [
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "toolbar": [
+                    {
+                      "label": "Place lattice",
+                      "icon": "icons/lattice.svg",
+                      "entry": "add"
+                    },
+                    {
+                      "label": "Cancel",
+                      "icon": null,
+                      "entry": "cancel"
+                    }
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "table": {
+                    "bind": "/summary",
+                    "row_id": "id",
+                    "columns": [
+                      {
+                        "key": "line",
+                        "label": "Your lattice is ready",
+                        "unit": null
+                      }
+                    ],
+                    "select": "none",
+                    "on_select": null,
+                    "on_edit": null
+                  }
+                }
+              },
+              {
+                "widget": {
+                  "text": "Place swaps your shape for the lattice. The original is hidden, not deleted."
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "workspaces": []
+    }
+  },
+  "min_host_version": "0.67.0"
+}
